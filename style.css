@@ -1,0 +1,14 @@
+/* UwU Director Extension Styles */
+
+/* ==================== */
+/* Chat Toggle Button   */
+/* ==================== */
+
+/* On (enabled): inherits SillyTavern default (opacity 0.7, hover: 1 + brightness 1.2) */
+/* No custom styles needed - identical to send button */
+
+/* Off (disabled): dimmed to indicate inactive */
+/* Specificity: 2-1-0, beats #rightSendForm>div:not(.mes_stop) at 1-1-1 */
+#rightSendForm > #uwu_director_toggle_btn:not(.ud-active) {
+    opacity: 0.35;
+}

@@ -1,0 +1,13 @@
+{
+    "display_name": "UwU Director",
+    "loading_order": 102,
+    "requires": [],
+    "optional": [],
+    "generate_interceptor": "uwuDirector_interceptGeneration",
+    "js": "index.js",
+    "css": "style.css",
+    "author": "SillyTavern Community",
+    "version": "1.0.0",
+    "homePage": "",
+    "description": "Roleplay direction assistant for narrative pacing, length control, and scene guidance"
+}
