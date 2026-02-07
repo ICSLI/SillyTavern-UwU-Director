@@ -6,6 +6,8 @@ A roleplay direction assistant for SillyTavern that provides narrative pacing, l
 
 - **Automatic Direction**: Generates fresh direction before every AI response
 - **Custom Prompts**: Write your own director prompt with ChatML support
+- **Character-Aware**: Uses character card, personality, scenario, and user persona for context-aware direction
+- **Edge Case Handling**: Correctly handles regenerate, swipe, continue, and impersonate generation types
 - **Macro Injection**: Makes direction available via configurable macro (e.g., `{{direction}}`)
 - **Quick Toggle**: Click the clapperboard icon next to the input field to enable/disable
 
@@ -86,8 +88,12 @@ Click the **clapperboard icon** next to the chat input field to toggle the Direc
 | Variable | Description |
 |----------|-------------|
 | `{{context}}` | Recent conversation messages (formatted with labels) |
-| `{{user}}` | User's name |
 | `{{char}}` | Character's name |
+| `{{user}}` | User's name |
+| `{{char_description}}` | Character description from the card |
+| `{{char_personality}}` | Character personality from the card |
+| `{{user_persona}}` | User's persona description |
+| `{{scenario}}` | Current scenario |
 
 ### Default Prompt
 

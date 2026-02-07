@@ -263,23 +263,33 @@ function parseChatML(prompt) {
 
 /**
  * Generate direction using LLM
+ * @param {Array} chat - coreChat from interceptor (properly filtered per generation type)
  * @returns {Promise<string>}
  */
-async function generateDirection() {
+async function generateDirection(chat) {
     const context = getContext();
-    const chat = context.chat;
 
-    if (!chat || chat.length === 0) {
+    // Use provided chat (coreChat from interceptor) or fall back to context.chat (for /director test)
+    const chatArray = chat || context.chat;
+
+    if (!chatArray || chatArray.length === 0) {
         return '';
     }
 
-    const contextText = buildContext(chat, settings.contextWindow);
+    const contextText = buildContext(chatArray, settings.contextWindow);
+
+    // Get character card fields
+    const cardFields = context.getCharacterCardFields() || {};
 
     // Format prompt with variables
     let prompt = settings.directorPrompt;
     prompt = prompt.replace(/\{\{context\}\}/g, contextText);
-    prompt = prompt.replace(/\{\{user\}\}/g, context.name1);
-    prompt = prompt.replace(/\{\{char\}\}/g, context.name2);
+    prompt = prompt.replace(/\{\{char\}\}/g, context.name2 || '');
+    prompt = prompt.replace(/\{\{user\}\}/g, context.name1 || '');
+    prompt = prompt.replace(/\{\{char_description\}\}/g, cardFields.description || '');
+    prompt = prompt.replace(/\{\{char_personality\}\}/g, cardFields.personality || '');
+    prompt = prompt.replace(/\{\{user_persona\}\}/g, cardFields.persona || '');
+    prompt = prompt.replace(/\{\{scenario\}\}/g, cardFields.scenario || '');
 
     try {
         const profile = getConnectionProfile();
@@ -322,8 +332,18 @@ async function generateDirection() {
 // ============================================
 
 /**
- * Generate interceptor - called before each generation
- * @param {Array} chat - Chat array (mutable)
+ * Generate interceptor - called before each generation.
+ *
+ * Uses the coreChat passed by SillyTavern (not context.chat) to ensure
+ * correct context per generation type:
+ * - 'normal': coreChat includes the user's new message
+ * - 'regenerate': coreChat has last AI message already removed
+ * - 'swipe': coreChat has last AI message already popped
+ * - 'continue': coreChat has the AI message being continued
+ * - 'impersonate': coreChat is unmodified
+ * - 'quiet': skipped (background/extension generation)
+ *
+ * @param {Array} chat - coreChat array (filtered, type-adjusted by SillyTavern)
  * @param {number} contextSize - Context size
  * @param {Function} abort - Abort function
  * @param {string} type - Generation type
@@ -337,8 +357,8 @@ async function uwuDirector_interceptGeneration(chat, contextSize, abort, type) {
     if (!chat || chat.length === 0) return;
 
     try {
-        // Generate new direction for every request
-        const direction = await generateDirection();
+        // Pass coreChat to ensure correct context per generation type
+        const direction = await generateDirection(chat);
         lastDirection = direction;
     } catch (error) {
         console.error(`[${MODULE_NAME}] Interceptor error:`, error);
@@ -584,7 +604,7 @@ function createSettingsHtml() {
 
                 <div class="flex-container flexFlowColumn marginTopBot5">
                     <textarea id="ud-director-prompt" class="text_pole textarea_compact" rows="8">${escapeHtml(settings.directorPrompt)}</textarea>
-                    <small>Variables: {{context}}, {{user}}, {{char}} | ChatML supported</small>
+                    <small>Variables: {{context}}, {{char}}, {{user}}, {{char_description}}, {{char_personality}}, {{user_persona}}, {{scenario}} | ChatML supported</small>
                 </div>
 
                 <hr>
